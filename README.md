@@ -1,12 +1,12 @@
-# 🕵️ Misinformation Detector
-
-![Demo Banner](https://dummyimage.com/800x200/74ebd5/fff&text=Misinformation+Detector+🕵️)  
-*A GenAI Hackathon project by Team Script Kiddies 🚀*
+# 🕵️ Fake News Detection
 
 ---
 
 ## 🌍 Overview
-The internet is flooded with misleading content. Our **Misinformation Detector** is a simple, web-based tool that helps people quickly analyze news articles, blogs, or social media posts and get a **Misinformation Score** with transparent reasoning.
+With the rapid spread of information on social media and digital platforms, misinformation and misleading news have become a serious global challenge.
+Many users share content without verification, leading to confusion and misinformation.
+
+This project aims to analyze news text and identify misleading patterns using Natural Language Processing techniques.
 
 ---
 
@@ -44,19 +44,11 @@ python app.py
 Then open your browser at:
 👉 http://127.0.0.1:5000
 
-📸 Screenshots
 
-
-
-🔗 Prototype Link
-## 🌍 Live Prototype
-[👉 Try it here](https://misinformation-detector-z9g0.onrender.com/)
-
-*(Best viewed on desktop browser)*
 
 💡 Future Scope
 Multilingual misinformation detection
 Browser Extension (analyze posts on social media feeds directly)
 ML Models for advanced claim verification
 👨‍💻 Developed by Team Script Kiddies
-(Ayush Aryan + teammates) for GenAI Hackathon 2025 ✨
+(Aalia , Gaurav, Manish , Manshi) ✨

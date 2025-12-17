@@ -2,6 +2,8 @@ from flask import Flask, render_template, request
 from textblob import TextBlob
 import re
 import validators
+import webbrowser
+import threading
 
 app = Flask(__name__)
 
@@ -12,9 +14,16 @@ FLAGGED_TERMS = {
     "fake news": 8,
     "they don’t want you to know": 7,
     "unverified": 5,
-    "miracle": 6,
-    "you won’t believe": 4
+    "miracle": 8,
+    "you won’t believe": 6
 }
+
+# Keywords for impossible / conspiracy-like claims
+IMPOSSIBLE_TERMS = [
+    "aliens", "ufo", "time travel", "teleport",
+    "immortal", "government hiding", "secret experiment",
+    "mind control", "parallel universe"
+]
 
 # Trusted domains
 TRUSTED_DOMAINS = [".gov", ".edu", "bbc.com", "nytimes.com", "reuters.com"]
@@ -24,7 +33,7 @@ def analyze_text(text):
     flagged_words = []
     text_lower = text.lower()
 
-    # Highlighting: wrap suspicious words
+    # Highlight suspicious words
     highlighted = text
     for phrase, weight in FLAGGED_TERMS.items():
         if phrase in text_lower:
@@ -36,11 +45,17 @@ def analyze_text(text):
                 highlighted
             )
 
+    # Impossible / conspiracy claims
+    for term in IMPOSSIBLE_TERMS:
+        if term in text_lower:
+            score += 25
+            flagged_words.append(term)
+
     # Sentiment Analysis
     blob = TextBlob(text)
     subjectivity = blob.sentiment.subjectivity
     polarity = abs(blob.sentiment.polarity)
-    score += int(subjectivity * 5 + polarity * 5)
+    score += int(subjectivity * 6 + polarity * 6)
 
     # Source Check (URLs)
     urls = re.findall(r'(https?://\S+)', text)
@@ -53,14 +68,27 @@ def analyze_text(text):
                     score = max(score - 5, 0)
                 else:
                     source_status = f"Unverified/Unknown: {url}"
-                    score += 10
+                    score += 12
             else:
                 source_status = f"Invalid URL: {url}"
                 score += 5
+    else:
+        # Short strong claims without sources
+        if len(text.split()) < 15:
+            score += 10
+
+    # Final classification (STRICT & BALANCED)
+    if score >= 35:
+        label = "FAKE"
+    elif score >= 18:
+        label = "SUSPICIOUS"
+    else:
+        label = "REAL"
 
     return {
         "score": min(score, 100),
-        "flagged_words": flagged_words,
+        "label": label,
+        "flagged_words": list(set(flagged_words)),
         "source_status": source_status,
         "highlighted_text": highlighted
     }
@@ -74,5 +102,9 @@ def index():
             result = analyze_text(user_text)
     return render_template("index.html", result=result)
 
+def open_browser():
+    webbrowser.open_new("http://127.0.0.1:5000")
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    threading.Timer(1, open_browser).start()
+    app.run(debug=True, use_reloader=False)

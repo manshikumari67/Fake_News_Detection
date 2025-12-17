@@ -1,51 +1,54 @@
 body {
-  background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
-  min-height: 100vh;
-  font-family: 'Inter', sans-serif;
-  color: #333;
-}
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #c9e7ff, #e9f7f5);
+    }
 
-h1, h3, h5, p, strong {
-  color: #222;
-}
+    .main-card {
+      border-radius: 18px;
+    }
 
-.card {
-  border-radius: 15px;
-  background: #ffffff;
-}
+    .score-wrapper {
+      width: 220px;
+      height: 220px;
+      position: relative;
+    }
 
-.score-wrapper {
-  position: relative;
-  width: 200px;
-  height: 200px;
-}
-.score-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 28px;
-  font-weight: 700;
-  color: #333;
-}
+    .score-wrapper canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
 
-/* Flagged Terms */
-.flagged-term {
-  background: #ff4d4d;
-  color: #fff !important;
-  margin: 2px;
-  padding: 6px 10px;
-  border-radius: 20px;
-  font-size: 0.9em;
-}
+    .score-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.2rem;
+      font-weight: 800;
+    }
 
-/* Analyzed Text Output Box */
-.text-output {
-  white-space: pre-wrap;
-  padding: 15px;
-  border-radius: 10px;
-  background: #f8f9fa;
-  border: 1px solid #ddd;
-  font-family: monospace;
-  color: #333;
-}
+    .label-box {
+      margin-top: 15px;
+      padding: 10px 25px;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .label-real { background: #d4edda; color: #155724; }
+    .label-fake { background: #f8d7da; color: #721c24; }
+    .label-suspicious { background: #fff3cd; color: #856404; }
+
+    .text-output {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .flagged-term {
+      background: #ffe0e0;
+      color: #b30000;
+      margin-right: 5px;
+    }

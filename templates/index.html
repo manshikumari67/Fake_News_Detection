@@ -9,107 +9,107 @@
 </head>
 <body>
   <div class="container py-5">
-    <h1 class="text-center mb-4">🕵️ Misinformation Checker</h1>
 
-    <!-- Input Form -->
-    <div class="card shadow-sm p-4 mb-4">
-      <form method="POST">
-        <textarea name="user_text" class="form-control mb-3" rows="6"
-          placeholder="Paste text or article here..."></textarea>
-        <button type="submit" class="btn btn-primary w-100">🚀 Analyze</button>
-      </form>
-    </div>
+  <h1 class="text-center fw-bold mb-4">🕵️ Fake News Detection</h1>
 
-    <!-- Results Section -->
-    {% if result %}
-    <div class="card shadow-sm p-4 mt-4">
-      <h3 class="text-center mb-4">Results</h3>
+  <!-- Input -->
+  <div class="card shadow-sm main-card p-4 mb-4">
+    <form method="POST">
+      <textarea name="user_text" class="form-control mb-3" rows="6"
+        placeholder="Paste news text or article here..."></textarea>
+      <button type="submit" class="btn btn-primary w-100 fw-semibold">🚀 Analyze News</button>
+    </form>
+  </div>
 
-      <!-- Score Gauge -->
-      <div class="d-flex flex-column align-items-center mb-4">
-        <div class="score-wrapper">
-          <canvas id="scoreChart"></canvas>
-          <div class="score-text">{{ result.score }}%</div>
-        </div>
+  {% if result %}
+  <!-- Results -->
+  <div class="card shadow-lg main-card p-4">
 
-        <!-- Risk Badge -->
-        <div class="mt-3">
-          {% if result.score < 30 %}
-            <span class="badge rounded-pill bg-success fs-5">✔️ Safe</span>
-          {% elif result.score < 70 %}
-            <span class="badge rounded-pill bg-warning text-dark fs-5">⚠️ Medium Risk</span>
-          {% else %}
-            <span class="badge rounded-pill bg-danger fs-5">❌ High Risk</span>
-          {% endif %}
-        </div>
+    <h3 class="text-center fw-bold mb-4">Analysis Result</h3>
+
+    <div class="d-flex flex-column align-items-center">
+
+      <!-- Score -->
+      <div class="score-wrapper">
+        <canvas id="scoreChart"></canvas>
+        <div class="score-text">{{ result.score }}%</div>
       </div>
 
-      <hr>
-
-      <!-- Flagged Terms -->
-      <p><strong>Flagged Terms:</strong></p>
-      <div>
-        {% if result.flagged_words %}
-          {% for word in result.flagged_words %}
-            <span class="badge flagged-term">⚠️ {{ word }}</span>
-          {% endfor %}
-        {% else %}
-          <span class="badge rounded-pill bg-success">✔️ None detected</span>
-        {% endif %}
-      </div>
-
-      <hr>
-
-      <!-- Source Check -->
-      <p><strong>Source Check:</strong></p>
-      {% if "Trusted" in result.source_status %}
-        <span class="badge rounded-pill bg-success">✅ {{ result.source_status }}</span>
-      {% elif "Unverified" in result.source_status %}
-        <span class="badge rounded-pill bg-warning text-dark">⚠️ {{ result.source_status }}</span>
+      <!-- REAL / FAKE LABEL -->
+      {% if result.label == "REAL" %}
+        <div class="label-box label-real mt-3">✅ REAL NEWS</div>
+      {% elif result.label == "FAKE" %}
+        <div class="label-box label-fake mt-3">❌ FAKE NEWS</div>
       {% else %}
-        <span class="badge rounded-pill bg-danger">❌ {{ result.source_status }}</span>
+        <div class="label-box label-suspicious mt-3">⚠️ SUSPICIOUS</div>
       {% endif %}
 
-      <hr>
-
-      <!-- Highlighted Text -->
-      <h5>Analyzed Text:</h5>
-      <div class="text-output">
-        {{ result.highlighted_text|safe }}
-      </div>
     </div>
+
+    <hr>
+
+    <!-- Flagged Terms -->
+    <h6 class="fw-bold">Flagged Terms</h6>
+    {% if result.flagged_words %}
+      {% for word in result.flagged_words %}
+        <span class="badge flagged-term">⚠️ {{ word }}</span>
+      {% endfor %}
+    {% else %}
+      <span class="badge bg-success">✔️ None detected</span>
     {% endif %}
+
+    <hr>
+
+    <!-- Source -->
+    <h6 class="fw-bold">Source Check</h6>
+    {% if "Trusted" in result.source_status %}
+      <span class="badge bg-success">✅ {{ result.source_status }}</span>
+    {% elif "Unverified" in result.source_status %}
+      <span class="badge bg-warning text-dark">⚠️ {{ result.source_status }}</span>
+    {% else %}
+      <span class="badge bg-danger">❌ {{ result.source_status }}</span>
+    {% endif %}
+
+    <hr>
+
+    <!-- Text -->
+    <h6 class="fw-bold">Analyzed Text</h6>
+    <div class="text-output mt-2">
+      {{ result.highlighted_text|safe }}
+    </div>
+
+  </div>
+  {% endif %}
   </div>
 
   <!-- Chart.js Script -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script>
-    {% if result %}
-    const ctx = document.getElementById('scoreChart');
-    new Chart(ctx, {
-      type: 'doughnut',
-      data: {
-        datasets: [{
-          data: [{{ result.score }}, {{ 100 - result.score }}],
-          backgroundColor: [
-            {% if result.score < 30 %}
-               'rgba(40, 167, 69, 0.9)',
-            {% elif result.score < 70 %}
-               'rgba(255, 193, 7, 0.9)',
-            {% else %}
-               'rgba(220, 53, 69, 0.9)',
-            {% endif %}
-            'rgba(220, 220, 220, 0.2)'
-          ],
-          borderWidth: 0
-        }]
-      },
-      options: {
-        cutout: '70%',
-        plugins: { legend: { display: false }}
-      }
-    });
-    {% endif %}
-  </script>
+<script>
+{% if result %}
+new Chart(document.getElementById('scoreChart'), {
+  type: 'doughnut',
+  data: {
+    datasets: [{
+      data: [{{ result.score }}, {{ 100 - result.score }}],
+      backgroundColor: [
+        {% if result.label == "REAL" %}
+          '#28a745',
+        {% elif result.label == "FAKE" %}
+          '#dc3545',
+        {% else %}
+          '#ffc107',
+        {% endif %}
+        '#e9ecef'
+      ],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    cutout: '75%',
+    plugins: { legend: { display: false } }
+  }
+});
+{% endif %}
+</script>
 </body>
 </html>
