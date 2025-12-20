@@ -30,7 +30,7 @@ This project aims to analyze news text and identify misleading patterns using Na
 ## 🚀 How to Run Locally
 ```bash
 # clone the repo
-git clone https://github.com/ayush4aryan/misinformation-detector.git
+git clone https://github.com/manshikumari67/Fake_News_Detection
 cd misinformation-detector
 
 # install requirements
